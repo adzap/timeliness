@@ -113,6 +113,15 @@ describe Timeliness::Parser do
           expect(value.utc_offset).to eq(-7.hours)
         end
       end
+
+      context "when the string time is in the hour skipped by daylight saving in current timezone" do
+        timezone_settings zone: 'America/New_York', output: :current
+
+        it 'should return value at the time given by the string offset' do
+          expect(parse("2026-03-08T02:30:00Z")).to eq Time.utc(2026,3,8,2,30,0)
+          expect(parse("2026-03-08T02:30:00+05:30")).to eq Time.utc(2026,3,7,21,0,0)
+        end
+      end
     end
 
     context "string with zone abbreviation" do
