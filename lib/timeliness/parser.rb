@@ -29,12 +29,11 @@ module Timeliness
 
         zone, offset = zone_and_offset(time_array[7]) if time_array[7]
 
-        value = create_time_in_zone(time_array[0..6].compact, zone || zone_option)
-        value = shift_time_to_zone(value, zone_option) if zone
-
+        value = create_time_in_zone(time_array[0..6].compact, offset ? :utc : zone || zone_option)
         return nil unless value
 
-        offset ? value + (value.utc_offset - offset) : value
+        value -= offset if offset
+        zone || offset ? shift_time_to_zone(value, zone_option) : value
       rescue ArgumentError, TypeError
         nil
       end
